@@ -19,6 +19,33 @@ looks and position; a podium picture's size, lighting and position; the Together
 The **Source** tab shows one source at a time: **Big screen shows** picks **Browser tab**,
 **NDI**, **Spout**, **File or URL** or **Someone's avatar (Streaming together)**, and only that
 source's controls appear. It follows whatever starts playing, and remembers your last pick.
+Picking one there only changes which controls you see, not the screen: press **Share**, **Show**
+or **Play** in that section. The line under it, **On the big screen now:**, always says what is
+really showing (for example *Browser tab, "YouTube - ..." (30 fps)*, *NDI, OBS (MAIN)* or
+*Nothing.*). The **NDI** and **Spout** sections show their status line (plugin missing, no
+sources found, what's showing) right under the picker, not inside **Advanced ▸**.
+
+## What's going on: status strip and messages
+**Status strip** (above the tabs, on every tab): three coloured dots.
+- **Core**: green when Stream Core is connected, red when it isn't (chat, bubbles and reactions
+  stop), grey when chat is off.
+- **Big screen**: green while something shows, amber when the screen is empty, red when the
+  browser tab stopped.
+- **Together**: hosting / joined (green), someone waiting or joining (amber), off (grey).
+
+Click a dot to jump to its tab (Chat, Source, Together).
+
+**Messages** go to the line at the bottom of the panel, not onto the room picture, so viewers
+never see things like "Address copied" or a download error. Errors are red. Click the line (or
+**Messages ▸**) to see the last 10 with their times. When Stream Core drops, or the browser tab
+stops sharing, a message says so (before, the screen just went blank).
+
+**Show messages on the picture** (under **Messages ▸**) also shows each message for a few seconds
+at the bottom of the room picture, as the app used to. It is **off by default**, because that is
+the window OBS captures. Clean feed (F10) hides them either way.
+
+Together's "wants to join" and "is this the right host?" popups open as their own small window,
+even while the panel sits inside the main window, so a guest's name never shows on stream.
 
 ## Showing a browser tab (recommended)
 1. Run the game.
@@ -38,7 +65,14 @@ minimised window, and a shared tab in it may stop producing frames.
 game's Source tab both warn you if the browser couldn't silence it. If that happens, mute the tab.
 
 **Lip-sync:** the picture travels a longer path than the sound, so audio is delayed by 150 ms by
-default. Adjust **Audio delay** or **Video delay** in the *Sound* tab.
+default. Adjust **Audio delay** or **Video delay** in the *Sound* tab ▸ Advanced.
+
+**Only your sender page can use it:** each time the game starts it makes a new secret key and
+writes it into the sender page. The game only takes pictures and sound from a page that has that
+key, so another website open in your browser can't put its own picture on your big screen or
+read your Together live-feed key. Nothing changes for you: open the page with **Open sender page**
+(or your bookmark) as before. A sender page left open while you restart the game picks up the new
+key by itself and reconnects. The page only opens as `127.0.0.1` or `localhost`.
 
 **Webcam:** click **Start webcam** on the sender page. It shows on the room's picture frame
 (`WEBCAM_Frame`), or as a corner overlay if the room doesn't have one.
@@ -46,6 +80,17 @@ default. Adjust **Audio delay** or **Video delay** in the *Sound* tab.
 ## Playing a file or URL (fallback)
 Type a path or a YouTube URL in the *Source* tab, or click **Browse...**. Non-`.ogv` files and URLs
 need `yt-dlp` and `ffmpeg`: right-click `tools/get_tools.ps1` > *Run with PowerShell*.
+
+While a video downloads or converts, a line under the File controls says so with a running clock
+("Downloading... 1:12", "Converting... 0:40"), then "Ready". If it fails, the line says why in
+plain words (for example "yt-dlp may be out of date: run tools\get_tools.ps1", a private or
+age-restricted video, no internet) with a **Try again** button; what yt-dlp / ffmpeg printed is
+under **Details ▸**.
+
+Downloads are limited to 2 GB and 4 hours per video, so a link (yours, or a co-host's in a
+Together session) can't fill your disk. Closing the app while a video downloads or converts stops
+yt-dlp / ffmpeg straight away instead of waiting for them, and a stopped convert never leaves a
+broken video in the cache.
 
 ## Hotkeys
 | Key | Action |
@@ -68,14 +113,19 @@ need `yt-dlp` and `ffmpeg`: right-click `tools/get_tools.ps1` > *Run with PowerS
 Hotkeys are ignored while you're typing in a text box (Esc leaves the box).
 
 **Field of view:** Room tab → *Field of view* (25–110°, default 65), or the mouse wheel while
-right-dragging. **See into the room from outside** (Room tab, on by default): back the camera out
+right-dragging. **See into the room from outside** (Room tab ▸ Advanced, on by default): back the camera out
 through a wall and the wall (and anything else between you and the room) is cut away instead of
 the view going black. It kicks in when none of the room's camera markers can see the camera; the
 walls get collision shapes for this (only these rays use them).
 
+**Big screen light:** Room tab ▸ Advanced → **Screen light** (how much light the big screen
+throws into the room) and **Screen glow** (how bright the picture itself glows). They used to be
+on the Sound tab.
+
 **Auto-duck:** in the *React* tab the video audio drops (14 dB by default) while your mic hears
-you, then comes back up. Set **Talk threshold** by watching the mic meter. Windows may ask for
-microphone permission the first time.
+you, then comes back up. Set **Talk threshold** (React tab ▸ Advanced, with **Duck by**) by
+watching the mic meter. When auto-duck is on but can't hear anything, the meter says
+**No microphone** (or **No sound device**). Windows may ask for microphone permission the first time.
 On some PCs starting the microphone freezes the game (it happened on a PC with no speakers set up).
 The game notices: the next start switches **Lower the video while the mic hears me** off and says
 so. Starting with `-- --no-mic` (or **Start without microphone.bat** next to an exported game)
@@ -90,9 +140,12 @@ window picks its own sources. There are four windows:
 - **Under the screen** (chat screen) and **Above the screen** (reply screen), in rooms that
   have them.
 
-Each window is one line in the Chat tab: its **Show** tick, its name, the platform ticks, a
-small ⚠ when its text would be too small to read on stream, and **Advanced ▸** for the rest.
-- **Show** turns it on or off.
+Each window is one line in the Chat tab: its **Show** tick (labelled with the window's name),
+the platform ticks, a small ⚠ when its text would be too small to read on stream, and
+**Advanced ▸** for the rest.
+- The tick with the window's name (**Left of the screen**, **Right of the screen** ...) turns it
+  on or off.
+- The ⚠ is a button: click it to open that window's **Advanced ▸**, where **Make readable** is.
 - The platform ticks (Kick, Twitch, YouTube, Other): tick one to give it a window of its own, or
   several to mix them. None ticked = no chat in that window. A warning shows (under Advanced)
   when Twitch is mixed with others.
@@ -109,8 +162,26 @@ small ⚠ when its text would be too small to read on stream, and **Advanced ▸
   after what it shows ("Twitch chat", "Kick · YouTube chat", "Stream Core replies"); a
   one-platform window's header takes that platform's colour. On by default for the side
   windows.
-- Text size, background, text outline and columns (and, for the side windows, width, height,
-  gap to the screen and up / down).
+- **Text size**, **Background**, **Text outline** and **Columns** (the side windows too), and
+  for the side windows **Width**, **Height**, **Gap to screen** and **Up / down**.
+- **Pictures in chat windows** (above the windows) shows chatters' profile pictures next to
+  their names. The Audience tab's **Chatter pictures (everywhere)** turns pictures off
+  everywhere, the chat windows included.
+
+### Chat box on the picture (Chat tab)
+A chat box in a corner of the picture itself, like the chat games boards: it isn't part of the
+room, so it shows from every camera, in focus view and in clean feed (it's part of the show).
+- **Chat box:** *Auto (when no chat window shows chat)* puts it up only while no window in the
+  room shows chat (for example in a room without a screen, or with the side windows off).
+  *Always* keeps it up; *Never* (the default) turns it off.
+- **Shows:** the platform ticks, the same as a chat window's.
+- **Advanced ▸:** **Corner** (bottom left by default; *Top right* shares the corner with the
+  boards), **Box width** and **Box height** (shares of the picture), and the chat windows'
+  own options: **Stream Core replies** (chat games boards come with them, and the corner boards
+  step aside while the box shows them), **Replies to**, **Header**, **Text size**,
+  **Background**, **Text outline** and **Columns**.
+
+Code: `ui/chat_hud.gd` (a "flat" `core/chat_screen.gd`). Test: `_tests/test_chat_hud.tscn`.
 
 The side windows always stand in front of the stage curtain (0.4 m in front of it). Rooms can
 nudge them further with `side_chat_extra_gap`, `side_chat_height_scale` and
@@ -130,7 +201,8 @@ Keeps each platform's chatters physically apart in the audience.
 - **Keep platforms apart when their seats are full:** on, a chatter whose platform's seats are
   all taken waits for one (or bumps their own platform's quietest chatter); off, they sit
   anywhere free.
-- **Presets:** *Anyone anywhere*, *Twitch apart (left)* (Twitch in Q1 + Q3 and the left crowd
+- **Presets** (they ask "Replace your seating plan?" first when you made a plan by hand that
+  they would change): *Anyone anywhere*, *Twitch apart (left)* (Twitch in Q1 + Q3 and the left crowd
   sections, everyone else on the right), *A quadrant each* (Kick Q1, Twitch Q2, YouTube Q3,
   other Q4; the crowd sections take turns on each level: 101 Kick, 102 Twitch, 103 YouTube …).
   In *Twitch apart*, the crowd's left sections on each level (101-102, 201-202, 301-302) are
@@ -155,7 +227,7 @@ Keeps each platform's chatters physically apart in the audience.
   Enter. It's clamped to the slider's range.
 - **Help you can see:** every setting with a tooltip has a yellow **?** beside it that shows
   the same help as a line under it.
-- **Colour:** Audience tab → **Colour-blind safe colours** switches the platform colours to
+- **Colour:** Audience tab ▸ Advanced → **Colour-blind safe colours** switches the platform colours to
   ones that stay distinct with red-green colour blindness (Okabe-Ito); **Brand colours** puts
   them back. The seating chart labels sections with letters (K T Y O: **K**ick,
   **T**witch, **Y**ouTube, **O**ther) as well as colour, and warnings start with ⚠.
@@ -165,7 +237,7 @@ Keeps each platform's chatters physically apart in the audience.
 - **Flashing lights** (Games tab): **Flash strength** (0-100%) sets how bright FLASHBANG,
   police lights, flicker, fireworks and fire get. **Photosensitive-safe mode** caps flashes at
   30%, slows strobes to under 3 flashes a second, makes FLASHBANG a soft swell and turns camera
-  shake off.
+  shake off. While it's on and Flash strength is set higher, a note under it says so.
 
 ## Performance and laptops (Room tab)
 **Performance (this PC)** under the Room tab's **Advanced ▸**. Remembered on this PC, not per room.
@@ -186,7 +258,7 @@ Keeps each platform's chatters physically apart in the audience.
   needs. **V-Sync** (on by default) stops tearing on your own screen; if 60 fps stutters on a
   high-refresh screen, try it off.
 - **Streaming from a laptop** (RTX 3060 class): start on **Medium** or **Low**, cap at your
-  stream's frame rate, and set **Most chatters in crowd** (Audience tab) to about 100-150.
+  stream's frame rate, and set **Most chatters in crowd** (Audience tab ▸ Advanced) to about 100-150.
   Run plugged in, on Windows' best-performance power mode, and make sure Redot and OBS use the
   NVIDIA GPU (Windows Settings → System → Display → Graphics → High performance). Use NVENC
   in OBS so the encoder doesn't load the CPU.
@@ -197,6 +269,11 @@ Closing the window saves your settings, then shows a black screen for a second a
 it shuts down. That's on purpose: the engine this app runs on (Redot 26.2) can crash while it
 throws away a room that was just on screen, so the room is hidden first. Switching rooms keeps the
 old room hidden for three seconds for the same reason; you won't see it.
+The hidden old room stops reacting at once, so a reaction never plays twice during a room change.
+
+Settings are saved to a new file that then replaces the old one, and the save before is kept as
+`settings.cfg.bak`. If the app crashes in the middle of saving, the next start reads the backup
+instead of losing your settings.
 
 ## Control panel in its own window (F9)
 **Own window (F9)** at the bottom of the panel moves it into a separate window, so a Window /
@@ -221,8 +298,10 @@ and settles when it opens.
   app behind the curtain, ready for a reveal when you go live.
 - **Sign:** text on a board hanging on the closed curtain (e.g. *Be right back*; the **Be right
   back** button fills it in and closes the curtain). Blank = no sign.
-- Room tab → *Stage curtain*: colour, speed, sound volume (the swish and drum roll are made in
-  the game, no audio files), *Reveal dims the lights*, *Curtain in rooms* (off = no curtain).
+- Room tab ▸ Advanced ▸ **Curtain options**: **Curtain colour**, **Curtain speed**,
+  **Curtain sounds** (the swish and drum roll are made in the game, no audio files),
+  **Reveal dims the lights**, **Mute stream sound while closed**, **Start closed** and
+  **Curtain in rooms** (off = no curtain).
 - Stream Core can run it too: Admin → Live controls → *Stage curtain*, or mods type
   `!curtain open | close | reveal` (Chat games on). The game tells Core whether it's open.
 - It stays closed / open across room changes. Rooms can add a `CURTAIN_Main` empty in Blender
@@ -256,7 +335,7 @@ Everything is in the **Presenters** tab:
   - **Key similarity** (how close to the key colour counts as background)
   - **Key smoothness** (soft edge)
   - **Spill removal** (takes the green glow off hair and shoulders)
-- **Zoom** / **Move up/down:** frame the picture.
+- **Zoom** / **Presenter up/down:** frame the picture (up/down is a share of the frame's height).
 
 Camera and tab pictures come through the **sender page** (Source tab > Open sender page):
 - **Cameras** start by themselves when you choose *Camera* in the game. The browser asks for
@@ -299,12 +378,13 @@ for none.
 **Podium picture:** a picture on the front of the podium: a logo, an avatar, a badge. **Browse...**
 picks a PNG, JPG, WebP or GIF (animated GIFs play), up to 3 MB; **Clear** removes it. The picture
 is stuck to the podium's front surface (it finds the surface itself, so a slanted front works) and
-keeps its shape. **Picture size** scales it, **Picture self-lit** shows it in its own colours
-whatever the room's light, and **Move left/right** / **Move up/down** slide it along the front.
+keeps its shape. **Picture size** scales it, **Podium picture self-lit** shows it in its own colours
+whatever the room's light, and **Podium picture left/right** / **Podium picture up/down** slide it
+along the front.
 When streaming together, guests get a copy of the picture (the file itself travels, so it works
 even though it only exists on your PC).
-Once a picture is chosen, its **Advanced ▸** holds **Picture size**, **Picture self-lit** and the two
-**Move** sliders.
+Once a picture is chosen, its **Advanced ▸** holds **Picture size**, **Podium picture self-lit** and
+the two **Podium picture** sliders.
 
 ## NDI (OBS / NDI Tools)
 The main screen and the presenters can show **NDI** sources. That's lighter than the browser
@@ -364,18 +444,41 @@ compression, and transparency is kept.
 ## Chat audience (Fridge Stream Core)
 Rooms with audience seats (Home Theater, Lecture Hall, Old Classroom) can fill up with your chat:
 - **Seats:** everyone who chats gets a seat with a head-and-shoulders silhouette in their own
-  colour. **Colour silhouettes by** (Audience tab) picks the colour:
-  - *Chat colour* (default): the platform's chat colour when it has one; otherwise a colour
-    picked from their name, so it's the same every time.
-  - *Name only*: always the colour from their name.
-  - *Platform*: one colour per platform (Kick green, Twitch purple, YouTube red, other grey by
+  colour. **Colour chatters by** (Audience tab ▸ Advanced) picks the colour:
+  - *Their chat colour (else from their name)* (default): the platform's chat colour when it has
+    one; otherwise a colour picked from their name, so it's the same every time.
+  - *Picked from their name*: always the colour from their name.
+  - *Their platform*: one colour per platform (Kick green, Twitch purple, YouTube red, other grey by
     default; change them with the four colour pickers below it).
+- **Busy chat:** chatter pictures are cut round on background threads (a few finished per frame)
+  instead of pixel by pixel on the main thread, and pictures and emotes in memory are kept to
+  about 256 MB: the ones not seen for longest are dropped (never one that's on screen) and load
+  again from the disk cache if needed. Chat that piles up during a hitch is worked through over
+  the next frames instead of all at once. In a Together session a guest sends its chat to the
+  host in small batches.
 - **Speech bubbles:** their messages pop up in a speech bubble above their head, with their name
   on top. Each person gets one of four bubble shapes. A message sent with Kick's or Twitch's
   reply button shows a small "↩ replying to Name: what they said" line under the name (the chat
   windows show the same line). YouTube live chat has no reply button. When bubbles would overlap on screen, the
   newest wins: older ones slide up out of its way, and one that would have to move more than a
-  couple of bubble heights fades out early instead.
+  couple of bubble heights fades out early instead. At most 16 bubbles are up at once: in busy
+  chat a new one ends the oldest, so the graphics card's work stays the same however fast chat
+  goes. Finished bubbles are reused rather than built again for every message.
+- **Bubble colours** (Audience tab): *Light* (white bubbles with dark text, the default) or
+  *Dark* (dark bubbles with light text). The outline keeps each chatter's colour either way.
+- **Colour paid and highlighted messages** (Audience tab, on by default): Super Chats, Kicks and
+  Bits get a gold bubble and a gold box on the chat windows; Twitch messages highlighted with
+  channel points ("Highlight My Message") get a purple one, like on Twitch; a "Gigantify an
+  Emote" message shows its last emote big. Needs the matching Stream Core update.
+  **Test chat** sends one of these now and then so you can see them.
+- **Bubbles show** (Audience tab): for a very busy chat, pick which messages get a speech bubble.
+  Tick any mix of **Text messages** (ordinary messages with words in them), **Emote-only**,
+  **Paid** (Super Chats, Kicks and Bits, also when they answer someone), **Highlighted** (Twitch
+  highlighted messages and gigantified emotes) and **Replies** (ordinary messages that answer
+  someone). Untick **Animated emotes** to show every emote as a still picture, which is lighter
+  on the PC. A chatter whose message gets no bubble still sits down. Two buttons set it in one
+  click: **Busy chat: paid and highlighted** (only those two, with still emotes) and **Show
+  everything** (every box ticked again). The chat windows always show every message.
 - **Seat spacing** (Audience tab): how much room there is between seated chatters along a row,
   1 m by default. Seats closer than that to a taken one stay empty, so nobody sits shoulder to
   shoulder; the room has fewer seats than it has places (the Lecture Hall's front pews seat every
@@ -385,18 +488,32 @@ Rooms with audience seats (Home Theater, Lecture Hall, Old Classroom) can fill u
   That covers Twitch emotes plus BetterTTV, FrankerFaceZ and 7TV emotes (Stream Core sends them
   with each message) and Kick emotes.
   - Images download once and are kept in `user://emote_cache/` (`autoload/emote_cache.gd`).
-  - Animated GIF emotes (Kick, BetterTTV, ...) play in the bubbles and on the chat screen. The
-    engine can't read GIFs, so `core/gif_decoder.gd` decodes them on a worker thread.
-    Animated WebP can't be decoded yet: those show a still frame when the site provides one,
-    otherwise their name as text (the Redot output then says "Emote image not supported").
+  - Animated emotes (Twitch, Kick, BetterTTV, FrankerFaceZ, 7TV) play in the bubbles and on the
+    chat screen. The engine can't read GIFs, so `core/gif_decoder.gd` decodes them on a worker thread.
+    Animated WebP can't be decoded, so 7TV and FrankerFaceZ emotes are fetched as GIFs instead.
+    If an animated emote doesn't load, its still picture is used instead.
   - Normal emoji use your system's colour emoji font (Segoe UI Emoji on Windows).
-- **Chatter pictures:** Kick and YouTube chatters' profile pictures fill the silhouette's head,
-  cropped round inside their colour ring.
-  - YouTube pictures come with each message. For Kick, Stream Core looks each new chatter up
-    once, so their picture appears a moment after their first message.
-  - Twitch pictures aren't supported yet.
-  - Turn pictures off with **Chatter pictures**, or hide one person's picture with
-    **Hide pictures of** (Audience tab).
+- **Chatter pictures (everywhere):** Kick, Twitch and YouTube chatters' profile pictures fill the silhouette's
+  head, cropped round inside their colour ring.
+  - Stream Core finds the pictures and saves a copy of each one, and Stream Rooms loads them
+    from Core. YouTube pictures come with each message. For Kick and Twitch, Core looks each new
+    chatter up once, so their picture appears a moment after their first message. Twitch needs
+    **Connect Twitch** in Core's dashboard.
+  - Turn pictures off everywhere with **Chatter pictures (everywhere)** (Audience tab), or only in
+    the chat windows with **Pictures in chat windows** (Chat tab).
+  - Hide one person's picture with **Hide pictures of** (Audience tab), the same list as Core's
+    **Never show a picture for**: a name matches the display name or the login, and
+    `kick:name` (or `twitch:` / `youtube:`) only matches on that platform. Mid-stream it's
+    quicker to pick them from **Hide a picture...** under it: it lists the people seated now,
+    newest first, and adds `platform:name` for you. Those names are also added to Core's list
+    (the **Chatter profile pictures** card in Core's dashboard), so Core's chat overlay hides
+    them too. To show someone again, remove the name in both places.
+  - When streaming together, guests' PCs get the platform's own picture link, since Core's copy
+    only exists on your PC.
+- **Red-flagged chatters:** Stream Core's dashboard (**Chat history** page, **🚩 Red flags**) has a
+  list of phrases. Whoever says one is red-flagged: they leave their seat, their lines leave the
+  chat windows, and Core sends nothing more from them (no chat, reactions or commands). Nothing to
+  set up in Stream Rooms. **Unflag** them in Core's dashboard to let their new chat through again.
 - **Where they sit:** **New chatters sit** in the Audience tab picks the seat:
   - *Anywhere (random)*: any free seat.
   - *Front row first, from the middle*: the row nearest the screen fills first, middle seats
@@ -420,11 +537,13 @@ Rooms with audience seats (Home Theater, Lecture Hall, Old Classroom) can fill u
   - **Crowd chatters move down** (on by default): when a main seat frees up, the most recently
     active chatter in the crowd moves down into it.
   - **Crowd timeout** is the crowd seats' own idle timeout (the main seats use **Idle timeout**).
-  - **Most chatters in crowd** (0 = no limit) caps how many chatters sit in the crowd seats at
+  - **Most chatters in crowd** (0 shows as **No limit**) caps how many chatters sit in the crowd seats at
     once. No seats go away: filler people fill the rest, so the room looks the same. Chatters
     are what cost CPU and GPU (picture, name tag, bubble each); filler people are free. When
     the cap is reached, a new chatter takes the seat of whoever has been quiet the longest.
-    On a laptop, 100-150 is a good start.
+    On a laptop, 100-150 is a good start. New installs start at 300; if you used the app before
+    this change your saved value stays (0 = no limit is what most older setups have, so lower
+    it if a busy chat makes the room stutter).
   - **Filler people in empty main seats** (off by default) fills the empty pit seats with
     filler people too, at the same share as the crowd; chatters take their places.
   - The filler crowd is one draw call (`core/audience/crowd_layer.gd` + `crowd.gdshader`); only
@@ -433,12 +552,17 @@ Rooms with audience seats (Home Theater, Lecture Hall, Old Classroom) can fill u
   the balcony or a post) isn't drawn until it comes into view. Animated bubbles far away
   redraw about 12 times a second instead of every frame. The per-seat work only runs while the
   camera moves.
-- **Settings:** all in the **Audience** tab.
-  - bubble time and bubble size
-  - name tags, dim placeholders on empty seats, hiding `!commands`
-  - use chat colours
-  - an ignore list for bots
-  - **Test chat** fills seats with made-up chatters
+- **Settings:** all in the **Audience** tab. The ones you use while live are on top:
+  - **Show audience**, **Test chat** (fills seats with made-up chatters) and **Empty all seats**
+    (everyone leaves their seat; it asks first)
+  - **New chatters sit**, **Bubble size**, **Bubbles show** (with **Show everything** and
+    **Busy chat: paid and highlighted**), **Name tags**, **Chatter pictures (everywhere)**,
+    **Hide pictures of** and **Hide a picture...**
+  - **Advanced ▸** holds the rest: **Idle timeout**, **Seat spacing**, **Bubble time**,
+    **Bubble colours**, **Colour paid and highlighted messages** (the chat windows' cards too),
+    **Show empty seats** (dim placeholders on empty seats), **Hide !commands in bubbles**,
+    **Regulars' titles on name tags**, **Ignore names** (bots), the **Colours** block and the
+    **Crowd** block
 
 Chat comes from **Fridge Stream Core** (FlaVR Leftovers workshop):
 - Start it with *START Stream Core.bat*. The game connects to its overlay WebSocket at
@@ -482,8 +606,8 @@ Turn it on in the **Chat** tab (*Under the screen*) or press **C**.
   (separate from the Audience tab's *Hide !commands in bubbles*).
 - Messages flow down the columns like a newspaper, newest at the bottom right. The oldest drop
   off when it's full.
-- Chat tab settings: which platforms it shows, Stream Core replies, chatter pictures, text
-  size, columns (1-4) and background opacity (0% = text floating on its own).
+- Chat tab settings: which platforms it shows, Stream Core replies, **Pictures in chat windows**,
+  text size, columns (1-4) and background opacity (0% = text floating on its own).
 - Other rooms can have one: add a `CHAT_Screen` empty at the top centre of the panel (local -Y
   in Blender faces the audience) and set `chat_screen_size` (metres) on the room's root node.
 
@@ -521,7 +645,7 @@ point costs, opt-outs) and the game plays it. Set reactions up in Stream Core:
 - When the game connects, it tells Core which effects it can play and what the current room
   offers, and reports back after each reaction. If it can't play one (reactions off, a wiggle from
   someone without a seat), Core gives the points back.
-- **Audience tab → Chat reactions:** *Play reactions*, *Allow camera shake*, *Reaction size*, and a
+- **Games tab → Chat reactions:** *Play reactions*, *Allow camera shake*, *Reaction size*, and a
   **Test here** button that plays any effect in the current room without Core.
 - Room targets are found automatically: `screen`, `webcam` (WEBCAM_Frame), `chat` (CHAT_Screen)
   and, for each presenter on set, `presenter<n>` (their picture) and `podium<n>` (the front of
@@ -534,8 +658,9 @@ point costs, opt-outs) and the game plays it. Set reactions up in Stream Core:
   police lights. Reactions that name several people (`crowd`) play from each of their seats.
 - **Chat games boards** (polls, predictions, the hype meter, cheer vs boo, heists, trivia, ratings) from
   Stream Core's Chat games page show on the reply screen in rooms that have one, and in the top-right
-  corner otherwise. **Audience tab → Chat games:** *Boards in the corner* (auto / always / never),
-  *Board size*, *Regulars' titles on name tags* (Stream Core streak titles: "Name · Regular").
+  corner otherwise. **Games tab → Chat games:** **Boards in the corner** (auto / always / never),
+  **Board size**. **Regulars' titles on name tags** (Stream Core streak titles: "Name · Regular")
+  is under Audience tab ▸ Advanced.
   They stay up in clean feed (they're part of the show). Code: `ui/board_hud.gd`, `core/chat_screen.gd`.
   Test: `_tests/test_chat_games.tscn`. Spec: `fridge-stream-core/docs/CHAT_GAMES.md`.
 - Code: `autoload/reactions.gd` (the Core link, meters), `core/reactions/reaction_layer.gd`
@@ -563,19 +688,28 @@ Two ways, and nobody has to open ports on their router either way:
 
 Then:
 
-1. In the **Together** tab, everyone types a **Your name** and the same **Password**. The host picks the password (at least 4 characters) and tells the guests.
+1. In the **Together** tab, everyone types a **Your name** and the same **Password**. The host picks the password (at least 8 characters) and tells the guests. A shorter password you saved before this rule still works, but the Together tab asks you to pick a longer one.
 2. The host clicks **Host a session**, then **Copy address**, and sends the copied address to the guests (in a private message, not on stream).
 3. Each guest pastes it into **Host address** and clicks **Join**.
 
 4. **Both of you confirm.** Once the password checks out, a popup opens on the host's screen:
-   "*Name* wants to join your session. Let them in?" with **Let them in** and **Decline**. At the
+   "Someone calling themselves *Name* wants to join your session. Let them in?" with **Let them in**
+   and **Decline**. The name is whatever they typed, so if you're not sure it's your friend, ask
+   them (on Discord, say) before letting them in. At the
    same time the guest gets "You're connected to *Host name*. Is that who you meant to join?" with
    **Yes, join** and **No, leave**. Nothing is shared and nothing syncs until both have said yes;
    until then the guest only sits in a waiting line (the status line says who is waiting). A
    decline, or no answer within two minutes, closes the connection with a message saying why.
    The names are the **Your name** each person typed.
 
-**Leave / stop hosting** ends your part. A wrong password, or a different Stream Rooms version, is turned away with a message saying why.
+**Leave / stop hosting** ends your part (while you host with guests in, it asks first). A wrong password, or a different Stream Rooms version, is turned away with a message saying why.
+
+**Limits that protect the host:** at most three guests (a fourth is told the session is full).
+After five wrong passwords from one place, joining from there pauses for a minute (through the
+Cloudflare tunnel everyone counts as one place, so a real guest may have to wait that minute too).
+A connection that doesn't answer the password check within 10 seconds is dropped, and only four
+can be at the password check at once. Pictures sent over the session (podium pictures, chatter
+pictures) larger than 4096 pixels either way are refused.
 
 **Nothing to leak on stream:** the host address is never shown on screen, only copied, and the
 **Host address** box shows dots, like the password. Messages on screen never contain an address
@@ -809,7 +943,7 @@ Included rooms:
   - The picture has an old-film look: faded warm colour, grain, dust specks, hairs, a drifting
     scratch, gate weave, flicker and a projector hot-spot. The light on the room flickers with it.
   - The sound goes through a tinny old speaker: no bass or treble, mono, a little distortion
-    and film flutter. Use **Speaker FX** in the *Sound* tab to set how much (0% = clean).
+    and film flutter. Use **Speaker FX** in the *Sound* tab ▸ Advanced to set how much (0% = clean).
   - **Film look** in the Room tab sets how much of the old-film look the picture gets:
     0% = clean, 100% = the room's look, up to 200% for extra dust, hairs, scratches and flicker.
   - The projector beam lights exactly the picture area. The mask is traced from the projector's
@@ -884,7 +1018,7 @@ Settings and caches live in the user data folder (`%APPDATA%\Redotpp_userdata\S
   `graphics_quality.gd`), ScreenFeed (file and capture sources, A/V delay), CaptureServer (local HTTP + WebSocket), ScreenLights, WebcamDisplay,
   CameraRig, Hotkeys, VideoLoader
 - `core/interiors/`: the interior-window facade shader and its room atlas (8 room types)
-- `ui/`: control panel, focus view, overlays (toasts, badge, webcam corner)
+- `ui/`: control panel (with the status strip and message line), focus view, overlays (toasts when **Show messages on the picture** is on, badge, webcam corner)
 - `web/sender.html`: the browser sender page. **When exporting the game**, add `web/*` to
   *Export > Resources > Filters to export non-resource files*.
 - `rooms/`: one folder per room
