@@ -1,0 +1,1 @@
+Stream Rooms 2026.11.1 · [Download](https://github.com/sensokasucks/stream-rooms/releases/latest) · [Stream Core wiki](https://github.com/sensokasucks/flavr-leftovers/wiki) · Free software under the GPL-3.0
